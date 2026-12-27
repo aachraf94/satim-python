@@ -4,6 +4,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Django: a refund that would leave less than 50 DZD behind is refused before it happens, in `Payment.refund()` and in the admin refund form, since SATIM could never refund that remainder (#14).
+
 ## [0.1.2] - 2026-12-27
 
 Changes made by contributors. Still alpha, tested on the fake server only.

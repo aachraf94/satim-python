@@ -35,6 +35,25 @@ class RefundError(SatimError):
     """This refund is not possible. Nothing was sent to SATIM."""
 
 
+def stuck_remainder_message(amount_left: Decimal, amount: Decimal) -> str | None:
+    """Why this refund must not go ahead, or None when it may.
+
+    SATIM cannot refund less than 50 DZD, so a partial refund that
+    would leave between 0.01 and 49.99 DZD strands that remainder.
+    """
+    minimum = from_centimes(MIN_CENTIMES)
+    left = amount_left - amount
+    if not 0 < left < minimum:
+        return None
+    most = amount_left - minimum
+    if most >= minimum:
+        return (
+            f"Refund {amount_left} DZD, or {most} DZD at most: "
+            "SATIM cannot refund less than 50 DZD later"
+        )
+    return f"Refund {amount_left} DZD in full: SATIM cannot refund less than 50 DZD later"
+
+
 class PaymentManager(models.Manager["Payment"]):
     def start(
         self,
@@ -325,6 +344,8 @@ class Payment(models.Model):
         checked_centimes(amount)
         if amount > self.amount_left:
             raise RefundError(f"Only {self.amount_left} DZD can still be refunded")
+        if message := stuck_remainder_message(self.amount_left, Decimal(amount)):
+            raise RefundError(message)
         return self.refunds.create(amount=Decimal(amount), user_id=user.pk if user else None)
 
     def _add_refunded(self, amount: Decimal) -> list[Signal]:

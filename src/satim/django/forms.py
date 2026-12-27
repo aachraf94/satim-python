@@ -4,7 +4,7 @@ from django import forms
 
 from satim._texts import TEXTS
 from satim.django import conf
-from satim.django.models import Payment
+from satim.django.models import Payment, stuck_remainder_message
 from satim.money import from_centimes
 
 
@@ -46,4 +46,6 @@ class RefundForm(forms.Form):
         amount = self.cleaned_data["amount"]
         if amount > self.payment.amount_left:
             raise forms.ValidationError(f"Only {self.payment.amount_left} DZD can be refunded.")
+        if message := stuck_remainder_message(self.payment.amount_left, amount):
+            raise forms.ValidationError(message)
         return amount
