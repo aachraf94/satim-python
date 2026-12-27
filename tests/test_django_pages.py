@@ -23,6 +23,8 @@ from satim.django.forms import CheckoutForm
 from satim.django.models import Payment, Refund
 from satim.django.signals import payment_paid
 from satim.fake import FakeSatim
+from satim.fake._orders import Outcome
+from satim.models import OrderStatus
 from tests.conftest import Line
 from tests.test_django_payments import REFUND_500, new_payment, paid_payment
 
@@ -86,6 +88,29 @@ def test_the_refused_page_shows_why(shop: list[str], browser: Client, fake: Fake
     assert "Solde insuffisant" in page
     assert "3020" in page
     assert "receipt.pdf" not in page
+
+
+def test_the_refused_page_ignores_satim_text_that_says_accepted(
+    shop: list[str], browser: Client, fake: FakeSatim
+) -> None:
+    payment = new_payment()
+    fake._book.finish(
+        payment.order_id or "",
+        OrderStatus.REVERSED,
+        Outcome(
+            "00",
+            0,
+            {
+                "EN": "Your payment was accepted",
+                "FR": "Votre paiement a été accepté",
+                "AR": "تم قبول الدفع",
+            },
+        ),
+    )
+    page = browser.get(payment.get_absolute_url()).content.decode()
+    assert "Paiement refusé" in page
+    assert "Votre transaction a été rejetée." in page
+    assert "Votre paiement a été accepté" not in page
 
 
 def test_when_satim_is_down_the_customer_waits(

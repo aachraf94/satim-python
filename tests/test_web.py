@@ -16,8 +16,10 @@ from werkzeug.exceptions import Conflict
 
 from satim import AsyncSatimClient, Endpoints, Payment, SatimClient
 from satim.fake import FakeSatim, Refusal
+from satim.fake._orders import Outcome
 from satim.fastapi import satim_router
 from satim.flask import satim_blueprint
+from satim.models import OrderStatus
 from tests.conftest import Line
 
 SETTINGS: dict[str, Any] = {
@@ -114,6 +116,29 @@ def test_refused(make_shop: MakeShop, fake: FakeSatim, order: str) -> None:
     assert "3020" in page.text
     assert [result.is_refused for result in results] == [True]
     assert get(f"/payments/receipt.pdf?orderId={order}").status_code == 404
+
+
+def test_refused_when_satim_text_says_accepted(
+    make_shop: MakeShop, fake: FakeSatim, order: str
+) -> None:
+    get = make_shop(lambda payment: None)
+    finished = fake._book.finish(
+        order,
+        OrderStatus.REVERSED,
+        Outcome(
+            "00",
+            0,
+            {
+                "EN": "Your payment was accepted",
+                "FR": "Votre paiement a été accepté",
+                "AR": "تم قبول الدفع",
+            },
+        ),
+    )
+    page = get(finished.return_address.removeprefix("http://satim.test"))
+    assert "Paiement refusé" in page.text
+    assert "Votre transaction a été rejetée." in page.text
+    assert "Votre paiement a été accepté" not in page.text
 
 
 def test_not_paid_yet(make_shop: MakeShop, order: str) -> None:

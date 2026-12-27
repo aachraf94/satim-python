@@ -78,9 +78,14 @@ def result_page(payment: Payment, receipt: Receipt | None, *, language: Language
         )
         return Page(200, _html(texts.paid, body, language))
     if payment.is_refused:
+        why = (
+            texts.refused_text
+            if payment.needs_refused_text
+            else payment.message or texts.refused_text
+        )
         body = (
             f'<h1 class="refused">{escape(texts.refused)}</h1>'
-            f"<p>{escape(payment.message or texts.refused_text)}</p>"
+            f"<p>{escape(why)}</p>"
             f"<p>{escape(texts.order_number)}: <bdi>{escape(payment.order_number or '')}</bdi></p>"
         )
         return Page(200, _html(texts.refused, body, language))

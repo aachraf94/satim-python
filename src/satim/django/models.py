@@ -237,7 +237,7 @@ class Payment(models.Model):
             money_was_taken = answer.status in (OrderStatus.PAID, OrderStatus.REFUNDED)
             return self._expire() if self.is_late and not money_was_taken else []
         if not self.was_paid:
-            self.message = answer.message or ""
+            self.message = "" if answer.needs_refused_text else answer.message or ""
             self._save_text("response_code", answer.response_code)
         if answer.is_paid:
             return self._pay(answer)

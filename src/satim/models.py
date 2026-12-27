@@ -87,6 +87,15 @@ class Payment:
         return self.error_code == "2" and self.status in (None, *_PENDING)
 
     @property
+    def needs_refused_text(self) -> bool:
+        """SATIM's text may say "accepted" here, but the list requires our own refusal sentence."""
+        return (
+            self.status is OrderStatus.REVERSED
+            and self.response_code == "00"
+            and self.error_code == "0"
+        )
+
+    @property
     def is_refunded(self) -> bool:
         """Some or all of the money went back to the customer."""
         return self.status is OrderStatus.REFUNDED
