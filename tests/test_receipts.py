@@ -1,5 +1,6 @@
 import io
 import sys
+import unicodedata
 from datetime import UTC, datetime
 from decimal import Decimal
 from typing import get_args
@@ -77,6 +78,15 @@ def test_tamazight_letters_are_preserved_in_the_pdf() -> None:
 
     extracted = "".join(reader.pages[0].extract_text().split())
     assert "".join(merchant.split()) in extracted
+
+
+def test_decomposed_tamazight_letters_are_composed_in_the_pdf() -> None:
+    merchant = unicodedata.normalize("NFD", "Taẓrut")
+    reader = PdfReader(io.BytesIO(receipt(merchant=merchant).pdf()))
+
+    extracted = reader.pages[0].extract_text()
+    assert "\u1e93" in extracted
+    assert "Taẓrut" in extracted
 
 
 def test_without_the_pdf_extra_the_error_says_what_to_install(

@@ -7,6 +7,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - PDF receipts preserve Tamazight letters by using a small SIL OFL licensed fallback font (#13).
+- PDF receipts NFC-normalize text so decomposed Tamazight letters stay readable (#18).
 
 ## [0.1.1] - 2026-12-26
 

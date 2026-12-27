@@ -1,5 +1,6 @@
 """Draws the receipt. The font has French and Arabic letters, HarfBuzz joins the Arabic ones."""
 
+import unicodedata
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -15,13 +16,17 @@ if TYPE_CHECKING:
 _FONTS = Path(__file__).parent / "fonts"
 
 
+def _nfc(text: str) -> str:
+    return unicodedata.normalize("NFC", text)
+
+
 def render(receipt: "Receipt") -> bytes:
     texts = TEXTS[receipt.language]
     right_to_left = receipt.language == "ar"
     side = "RIGHT" if right_to_left else "LEFT"
 
     pdf = FPDF(format=(148, 210))  # A5, in millimetres
-    pdf.set_title(f"{receipt.title} {receipt.order_number}")
+    pdf.set_title(_nfc(f"{receipt.title} {receipt.order_number}"))
     pdf.set_lang(receipt.language)
     pdf.add_font("Tajawal", "", _FONTS / "Tajawal-Regular.ttf")
     pdf.add_font("Tajawal", "B", _FONTS / "Tajawal-Bold.ttf")
@@ -31,10 +36,10 @@ def render(receipt: "Receipt") -> bytes:
     pdf.add_page()
 
     pdf.set_font("Tajawal", "B", 18)
-    pdf.multi_cell(0, 10, receipt.title, align=side, new_x="LMARGIN", new_y="NEXT")
+    pdf.multi_cell(0, 10, _nfc(receipt.title), align=side, new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("Tajawal", "", 11)
     if receipt.message:
-        pdf.multi_cell(0, 7, receipt.message, align=side, new_x="LMARGIN", new_y="NEXT")
+        pdf.multi_cell(0, 7, _nfc(receipt.message), align=side, new_x="LMARGIN", new_y="NEXT")
     pdf.ln(4)
 
     widths = (55, 45) if right_to_left else (45, 55)
@@ -48,10 +53,10 @@ def render(receipt: "Receipt") -> bytes:
     ) as table:
         for label, value in receipt.rows:
             row = table.row()
-            cells = [(label, label_style), (value, None)]
+            cells = [(_nfc(label), label_style), (_nfc(value), None)]
             for text, style in reversed(cells) if right_to_left else cells:
                 row.cell(text, style=style)
 
     pdf.ln(6)
-    pdf.multi_cell(0, 7, texts.help, align=side, new_x="LMARGIN", new_y="NEXT")
+    pdf.multi_cell(0, 7, _nfc(texts.help), align=side, new_x="LMARGIN", new_y="NEXT")
     return bytes(pdf.output())
