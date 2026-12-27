@@ -88,7 +88,7 @@ class Payment:
 
     @property
     def needs_refused_text(self) -> bool:
-        """SATIM's text may say "accepted" here, but the list requires our own refusal sentence."""
+        """SATIM's text may say "accepted" here: its certification list wants a fixed sentence."""
         return (
             self.status is OrderStatus.REVERSED
             and self.response_code == "00"
