@@ -38,7 +38,7 @@ pip install "satim-python[django]"  # ou fastapi, flask
 Lancez le faux serveur avec `python -m satim.fake`, puis :
 
 ```python
-from satim import SatimClient
+from satim import SatimClient, new_order_number
 
 satim = SatimClient(
     username="fake",
@@ -47,7 +47,9 @@ satim = SatimClient(
     base_url="http://127.0.0.1:8765/payment/rest",
 )
 
-order = satim.register(order_number="CMD0001", amount=1500, return_url="https://shop.dz/return")
+order = satim.register(
+    order_number=new_order_number(), amount=1500, return_url="https://shop.dz/return"
+)
 # Enregistrez order.order_id, puis envoyez le client vers order.form_url
 
 payment = satim.confirm(order.order_id)
@@ -55,6 +57,7 @@ if payment.is_paid and payment.amount == 1500:
     ...  # Livrez la commande, une seule fois
 ```
 
+- **Utilisez un nouveau numéro de commande à chaque tentative.** `new_order_number()` génère 10 caractères aléatoires. Un numéro peut se répéter. Gardez une contrainte d’unicité sur ce numéro dans votre base de données.
 - **Les montants sont en dinars**, en `int` ou `Decimal`. Un `float` est refusé.
 - **Ne faites jamais confiance à la page de retour.** Le client peut ouvrir son adresse sans payer : seul `confirm()` dit la vérité.
 - **Confirmez aussi pour les clients qui ne reviennent jamais.** SATIM ne rappelle pas votre application et annule un paiement que personne ne confirme.
@@ -105,13 +108,15 @@ Ces routes reçoivent le client, demandent le résultat à SATIM, appellent votr
 Le faux serveur fonctionne aussi dans vos tests, sur un port libre :
 
 ```python
-from satim import SatimClient
+from satim import SatimClient, new_order_number
 from satim.fake import FakeSatim
 
 
 def test_payment():
     with FakeSatim() as fake, SatimClient(**fake.settings) as satim:
-        order = satim.register(order_number="A1", amount=1500, return_url="https://shop.dz/return")
+        order = satim.register(
+            order_number=new_order_number(), amount=1500, return_url="https://shop.dz/return"
+        )
         fake.pay(order.order_id)  # ou fake.refuse(...), ou fake.expire(...)
         assert satim.confirm(order.order_id).is_paid
 ```

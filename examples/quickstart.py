@@ -4,9 +4,7 @@
 2. In a second terminal:  uv run python examples/quickstart.py
 """
 
-import secrets
-
-from satim import SatimClient, SatimConnectionError
+from satim import SatimClient, SatimConnectionError, new_order_number
 
 FAKE_SERVER = "http://127.0.0.1:8765"
 
@@ -19,7 +17,7 @@ def main() -> None:
         base_url=f"{FAKE_SERVER}/payment/rest",
     ) as satim:
         order = satim.register(
-            order_number=secrets.token_hex(5),  # new for each attempt, 10 characters at most
+            order_number=new_order_number(),
             amount=1500,  # dinars
             return_url=f"{FAKE_SERVER}/",  # in a real app: your own return page
             description="Two tickets",

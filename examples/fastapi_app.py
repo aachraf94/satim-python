@@ -7,14 +7,13 @@ Then open http://127.0.0.1:8000
 """
 
 import asyncio
-import secrets
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
-from satim import AsyncSatimClient, Payment, SatimError
+from satim import AsyncSatimClient, Payment, SatimError, new_order_number
 from satim.fastapi import satim_router
 
 PRICE = 1500
@@ -70,7 +69,7 @@ def shop() -> HTMLResponse:
 @app.post("/buy")
 async def buy(request: Request) -> RedirectResponse:
     order = await satim.register(
-        order_number=secrets.token_hex(5),
+        order_number=new_order_number(),
         amount=PRICE,
         return_url=str(request.url_for("satim_return")),
     )

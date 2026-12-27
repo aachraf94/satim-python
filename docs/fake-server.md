@@ -29,11 +29,13 @@ An order that is paid but never confirmed is cancelled after 20 minutes. SATIM d
 ## In your tests
 
 ```python
-from satim import SatimClient
+from satim import SatimClient, new_order_number
 from satim.fake import FakeSatim, Refusal
 
 with FakeSatim() as fake, SatimClient(**fake.settings) as satim:
-    order = satim.register(order_number="A1", amount=1500, return_url="https://shop.dz/return")
+    order = satim.register(
+        order_number=new_order_number(), amount=1500, return_url="https://shop.dz/return"
+    )
     back = fake.refuse(order.order_id, Refusal.EXPIRED_CARD)
     assert satim.confirm(order.order_id).is_refused
 ```

@@ -16,6 +16,7 @@ from satim.errors import (
     SatimValidationError,
 )
 from satim.models import OrderStatus, Payment, RegisteredOrder
+from satim.orders import new_order_number
 
 __version__ = "0.1.1"
 
@@ -35,4 +36,5 @@ __all__ = [
     "SatimError",
     "SatimResponseError",
     "SatimValidationError",
+    "new_order_number",
 ]

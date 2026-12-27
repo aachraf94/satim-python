@@ -493,3 +493,10 @@ def test_reconcile_stops_when_satim_is_down(shop: list[str], line: Line) -> None
         run()
     assert Payment.objects.exclude(checked_at=None).count() == 3
     assert Payment.objects.filter(state=State.PENDING).count() == len(payments)
+
+
+def test_initial_migration_can_still_import_the_order_number_default() -> None:
+    from satim import new_order_number
+    from satim.django.models import new_order_number as migration_default
+
+    assert migration_default is new_order_number

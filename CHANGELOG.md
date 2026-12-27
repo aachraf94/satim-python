@@ -4,6 +4,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `satim.new_order_number()` generates a 10-character order number without Django (#22).
+
 ### Fixed
 
 - PDF receipts preserve Tamazight letters by using a small SIL OFL licensed fallback font (#13).

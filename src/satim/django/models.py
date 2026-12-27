@@ -1,5 +1,4 @@
 import logging
-import secrets
 import uuid
 from collections.abc import Callable
 from datetime import timedelta
@@ -23,22 +22,17 @@ from satim.errors import SatimApiError, SatimError, SatimValidationError
 from satim.models import OrderStatus
 from satim.models import Payment as Answer
 from satim.money import from_centimes
+from satim.orders import new_order_number as new_order_number
 from satim.receipts import Receipt
 
 logger = logging.getLogger("satim")
 
 UNKNOWN_ORDER = "6"
 EXPIRED_ACTION = "-2007"
-# Without the characters that people mix up: 0 and O, 1 and I.
-ORDER_NUMBER_CHARACTERS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
 
 
 class RefundError(SatimError):
     """This refund is not possible. Nothing was sent to SATIM."""
-
-
-def new_order_number() -> str:
-    return "".join(secrets.choice(ORDER_NUMBER_CHARACTERS) for _ in range(10))
 
 
 class PaymentManager(models.Manager["Payment"]):

@@ -7,13 +7,12 @@ Then open http://127.0.0.1:5000. `flask --app examples/flask_app.py check-orders
 customers who paid and never came back: run it every minute.
 """
 
-import secrets
 import sqlite3
 
 from flask import Flask, redirect, url_for
 from flask.typing import ResponseReturnValue
 
-from satim import Payment, SatimClient, SatimError
+from satim import Payment, SatimClient, SatimError, new_order_number
 from satim.flask import satim_blueprint
 
 PRICE = 1500
@@ -61,7 +60,7 @@ def shop() -> str:
 @app.post("/buy")
 def buy() -> ResponseReturnValue:
     order = satim.register(
-        order_number=secrets.token_hex(5),
+        order_number=new_order_number(),
         amount=PRICE,
         return_url=url_for("satim.result", _external=True),
     )

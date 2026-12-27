@@ -5,6 +5,8 @@ The package gives you two routes:
 - **the page where the customer comes back**: it asks SATIM for the result, tells your code, then shows the receipt or the reason of the refusal, in Arabic, French or English;
 - **the PDF receipt**.
 
+Call `new_order_number()` for each payment attempt. The 10 random characters can repeat, so enforce uniqueness in your database.
+
 Orders stay in your own database. Complete examples: [`examples/fastapi_app.py`](../examples/fastapi_app.py) and [`examples/flask_app.py`](../examples/flask_app.py).
 
 ## FastAPI
@@ -14,7 +16,7 @@ pip install "satim-python[fastapi]"
 ```
 
 ```python
-from satim import AsyncSatimClient, Payment
+from satim import AsyncSatimClient, Payment, new_order_number
 from satim.fastapi import satim_router
 
 satim = AsyncSatimClient(username="...", password="...", terminal_id="...", base_url="...")
@@ -32,7 +34,7 @@ app.include_router(satim_router(satim, merchant="My shop", on_result=on_result),
 @app.post("/buy")
 async def buy(request: Request):
     registered = await satim.register(
-        order_number="CMD0001",
+        order_number=new_order_number(),
         amount=1500,
         return_url=str(request.url_for("satim_return")),
     )
@@ -49,7 +51,7 @@ pip install "satim-python[flask]"
 ```
 
 ```python
-from satim import Payment, SatimClient
+from satim import Payment, SatimClient, new_order_number
 from satim.flask import satim_blueprint
 
 satim = SatimClient(username="...", password="...", terminal_id="...", base_url="...")
@@ -69,7 +71,7 @@ app.register_blueprint(
 @app.post("/buy")
 def buy():
     registered = satim.register(
-        order_number="CMD0001",
+        order_number=new_order_number(),
         amount=1500,
         return_url=url_for("satim.result", _external=True),
     )

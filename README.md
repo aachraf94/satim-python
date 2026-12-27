@@ -38,7 +38,7 @@ pip install "satim-python[django]"  # or fastapi, flask
 Start the fake server with `python -m satim.fake`, then:
 
 ```python
-from satim import SatimClient
+from satim import SatimClient, new_order_number
 
 satim = SatimClient(
     username="fake",
@@ -47,7 +47,9 @@ satim = SatimClient(
     base_url="http://127.0.0.1:8765/payment/rest",
 )
 
-order = satim.register(order_number="CMD0001", amount=1500, return_url="https://shop.dz/return")
+order = satim.register(
+    order_number=new_order_number(), amount=1500, return_url="https://shop.dz/return"
+)
 # Save order.order_id, then send the customer to order.form_url
 
 payment = satim.confirm(order.order_id)
@@ -55,6 +57,7 @@ if payment.is_paid and payment.amount == 1500:
     ...  # Deliver the order, once
 ```
 
+- **Use a new order number for each attempt.** `new_order_number()` generates 10 random characters. A number can repeat, so keep a unique constraint on the order number in your database.
 - **Amounts are in dinars**, as `int` or `Decimal`. A `float` is refused.
 - **Never trust the return page.** The customer can open its address without paying: only `confirm()` tells the truth.
 - **Confirm the customers who never come back too.** SATIM does not call your app, and it cancels a payment that nobody confirms.
@@ -105,13 +108,15 @@ These routes receive the customer, ask SATIM for the result, call your `on_resul
 The fake server also runs inside your tests, on a free port:
 
 ```python
-from satim import SatimClient
+from satim import SatimClient, new_order_number
 from satim.fake import FakeSatim
 
 
 def test_payment():
     with FakeSatim() as fake, SatimClient(**fake.settings) as satim:
-        order = satim.register(order_number="A1", amount=1500, return_url="https://shop.dz/return")
+        order = satim.register(
+            order_number=new_order_number(), amount=1500, return_url="https://shop.dz/return"
+        )
         fake.pay(order.order_id)  # or fake.refuse(...), or fake.expire(...)
         assert satim.confirm(order.order_id).is_paid
 ```
