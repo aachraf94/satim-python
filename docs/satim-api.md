@@ -16,6 +16,7 @@ SATIM has no webhook, and an order that nobody confirms is cancelled after a tim
 - Amounts are sent in centimes: 1 500 DZD is `150000`. The minimum is 50 DZD.
 - The currency code is `012`.
 - `orderNumber` has at most 10 characters and must be unique.
+- `register()` always sends `failUrl`. It uses `return_url` when `fail_url` is omitted.
 - `jsonParams` carries `force_terminal_id` and `udf1`, both required.
 - `POST` keeps the credentials out of URLs and logs.
 - `OrderStatus` `2` means paid.

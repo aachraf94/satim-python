@@ -4,6 +4,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `register()` now sends `return_url` as `failUrl` when no `fail_url` is given (#34).
+
 ## [0.1.2] - 2026-12-27
 
 Changes made by contributors. Still alpha, tested on the fake server only.
