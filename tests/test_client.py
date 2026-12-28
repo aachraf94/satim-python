@@ -111,6 +111,12 @@ def test_register_sends_the_documented_fields() -> None:
     }
 
 
+def test_register_defaults_fail_url_to_return_url() -> None:
+    satim = Satim(REGISTERED)
+    client(satim).register(order_number="1", amount=50, return_url=SHOP)
+    assert satim.sent["failUrl"] == SHOP
+
+
 def test_extra_params_cannot_change_the_terminal() -> None:
     satim = Satim(REGISTERED)
     client(satim).register(

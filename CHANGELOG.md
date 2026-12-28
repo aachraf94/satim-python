@@ -7,6 +7,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - Django: a refund that would leave less than 50 DZD behind is refused before it happens, in `Payment.refund()` and in the admin refund form, since SATIM could never refund that remainder (#14).
+- `register()` now sends `return_url` as `failUrl` when no `fail_url` is given (#34).
 
 ## [0.1.2] - 2026-12-27
 

@@ -145,10 +145,10 @@ class Api:
             "amount": checked_centimes(amount),
             "currency": DZD,
             "returnUrl": return_url,
+            "failUrl": return_url if fail_url is None else fail_url,
         }
         if fail_url is not None:
             _check_url("fail_url", fail_url)
-            data["failUrl"] = fail_url
         if description:
             _check_length("description", description, 512)
             data["description"] = description
