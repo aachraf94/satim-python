@@ -132,6 +132,8 @@ In the admin, open a payment, then **Check or refund**. It needs the permission 
 payment.refund(500)  # or payment.refund() for all that is left
 ```
 
+A refund that would leave less than 50 DZD raises `RefundError`, because the package cannot refund less than 50 DZD later. The message says how much you can refund.
+
 The refund is saved before SATIM is called. If the answer is lost, nobody knows whether the money went back: the refund stays "sent" and blocks the next ones, so that nobody is refunded twice. **Check with SATIM** often settles it. If not, look at your account on SATIM's site and tell the admin whether it was done.
 
 `refund()` cannot run inside `transaction.atomic()`, or with `ATOMIC_REQUESTS` in your own views (use `transaction.non_atomic_requests`): the trace of the refund must survive an error.
