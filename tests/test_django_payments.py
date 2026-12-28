@@ -286,15 +286,23 @@ def test_a_refund_that_would_strand_less_than_50_dzd_is_refused(
     shop: list[str], fake: FakeSatim
 ) -> None:
     payment = paid_payment(fake)
-    with pytest.raises(RefundError, match="Refund 1500.00 DZD, or 1450.00 DZD at most"):
+    with pytest.raises(RefundError, match=r"Refund 1500\.00 DZD, or 1450\.00 DZD at most"):
         payment.refund(1480)
     assert payment.refunds.count() == 0
-    form = RefundForm(payment, data={"amount": "1480"})
+    form = RefundForm({"amount": "1480", "left": "1500"}, payment=payment)
     assert not form.is_valid()
     assert "SATIM cannot refund less than 50 DZD later" in str(form.errors)
-    assert RefundForm(payment, data={"amount": "1450"}).is_valid()
+    assert RefundForm({"amount": "1450", "left": "1500"}, payment=payment).is_valid()
     payment.refund(1450)
     assert payment.amount_left == Decimal(50)
+    payment.refund()
+    assert (payment.state, payment.amount_left) == (State.REFUNDED, Decimal(0))
+
+
+def test_less_than_100_dzd_can_only_be_refunded_in_full(shop: list[str], fake: FakeSatim) -> None:
+    payment = paid_payment(fake, amount=80)
+    with pytest.raises(RefundError, match=r"Refund 80\.00 DZD in full"):
+        payment.refund(50)
     payment.refund()
     assert (payment.state, payment.amount_left) == (State.REFUNDED, Decimal(0))
 
