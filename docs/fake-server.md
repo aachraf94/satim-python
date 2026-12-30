@@ -54,7 +54,7 @@ satim = SatimClient(
     username="fake",
     password="fake",
     terminal_id="E000000001",
-    base_url="http://satim.test/payment/rest",
+    base_url="http://localhost/payment/rest",
     http_client=httpx.Client(transport=httpx.WSGITransport(app=fake)),
 )
 ```

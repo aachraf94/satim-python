@@ -86,7 +86,11 @@ testpaths = ["tests"]
 addopts = "-ra --strict-markers"
 DJANGO_SETTINGS_MODULE = "tests.django_settings"
 pythonpath = ["."]
-filterwarnings = ["error"]
+filterwarnings = [
+    "error",
+    # The fake server in memory: nothing goes on the network
+    "ignore:base_url does not use HTTPS.*'satim.test':UserWarning",
+]
 
 [tool.ruff]
 line-length = 100

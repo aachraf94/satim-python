@@ -4,6 +4,7 @@ import asyncio
 import json
 import logging
 import traceback
+import warnings
 from collections.abc import Callable
 from decimal import Decimal
 from typing import Any
@@ -163,6 +164,36 @@ def test_a_setting_cannot_be_empty(name: str) -> None:
 def test_a_wrong_port_is_found_at_once() -> None:
     with pytest.raises(SatimValidationError, match="base_url"):
         SatimClient(username="u", password="p", terminal_id="t", base_url="http://localhost:abc")
+
+
+@pytest.mark.parametrize("client_class", [SatimClient, AsyncSatimClient])
+@pytest.mark.parametrize("address", ["http://pay.example/rest", "HTTP://pay.example:8080/rest"])
+def test_a_password_sent_without_https_gives_a_warning(
+    client_class: type[SatimClient | AsyncSatimClient], address: str
+) -> None:
+    with pytest.warns(UserWarning, match=r"does not use HTTPS.*'pay\.example'") as caught:
+        client_class(username="u", password=PASSWORD, terminal_id="t", base_url=address)
+    [warning] = caught
+    assert warning.filename == __file__  # it shows the line that creates the client
+    assert PASSWORD not in str(warning.message)
+
+
+@pytest.mark.parametrize("client_class", [SatimClient, AsyncSatimClient])
+@pytest.mark.parametrize(
+    "address",
+    [
+        "https://pay.example/rest",
+        "http://localhost:8765/rest",
+        "http://127.0.0.1:8765/rest",
+        "http://[::1]:8765/rest",
+    ],
+)
+def test_https_and_local_addresses_give_no_warning(
+    client_class: type[SatimClient | AsyncSatimClient], address: str
+) -> None:
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        client_class(username="u", password=PASSWORD, terminal_id="t", base_url=address)
 
 
 @pytest.mark.parametrize(

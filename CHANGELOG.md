@@ -4,6 +4,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `SatimClient` and `AsyncSatimClient` warn when `base_url` uses `http://` and the host is not `localhost`, `127.0.0.1` or `::1`: the password would travel in clear (#26).
+
 ### Fixed
 
 - Django: a refund that would leave less than 50 DZD behind is refused before it happens, in `Payment.refund()` and in the admin refund form, since SATIM could never refund that remainder (#14).

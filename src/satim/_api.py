@@ -5,6 +5,7 @@ There is no network code here, so the sync and async clients share all of it.
 
 import json
 import re
+import warnings
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -25,6 +26,7 @@ PRODUCTION_URL = "https://cib.satim.dz/payment/rest"
 
 DZD = "012"
 MIN_CENTIMES = 50_00
+LOCAL_HOSTS = ("localhost", "127.0.0.1", "::1")
 
 Language = Literal["ar", "fr", "en"]
 T = TypeVar("T")
@@ -116,6 +118,7 @@ class Api:
             if not value:
                 raise SatimValidationError(f"{name} is empty")
         _check_url("base_url", base_url)
+        _warn_without_https(base_url)
         self.username = username
         self.base_url = base_url.rstrip("/")
         self._password = password
@@ -304,6 +307,16 @@ def _check_url(name: str, url: str) -> None:
     if not is_web_address(url):
         raise SatimValidationError(f"{name} must be a full http(s) address: {url!r}")
     _check_length(name, url, 512)
+
+
+def _warn_without_https(base_url: str) -> None:
+    parts = urlsplit(base_url)
+    if parts.scheme == "http" and parts.hostname not in LOCAL_HOSTS:
+        warnings.warn(
+            "base_url does not use HTTPS: "
+            f"the password would travel in clear to {parts.hostname!r}",
+            stacklevel=4,  # the line that creates the client
+        )
 
 
 def is_web_address(url: str) -> bool:
