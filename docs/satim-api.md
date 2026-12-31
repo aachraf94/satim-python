@@ -25,22 +25,19 @@ SATIM has no webhook, and an order that nobody confirms is cancelled after a tim
 
 ## Still uncertain
 
-Public packages do not agree on these points, so they must stay configurable.
+| Point | Finding |
+|---|---|
+| Confirm an order | `/confirmOrder.do` with `orderId` or `/public/acknowledgeTransaction.do` with `mdOrder`. Both addresses exist on `test2.satim.dz`. |
+| Read a status | `/getOrderStatus.do` and `/getOrderStatusExtended.do` both exist on `test2.satim.dz`. |
+| Production host | `cib.satim.dz`. `satim.dz` is SATIM's website, not the payment gateway. |
+| Test host | `test2.satim.dz` is used for certification; `test.satim.dz` is used by already-certified merchants. |
+| `fundingTypeIndicator` (bill payment) | Inside `jsonParams` (laravel-satim), or a separate field (satim-ts 1.1). |
+| Amount with centimes | Accepted: `80650` (satim-ts); multiple of 100 only (satim-payment-module). |
+| Status of a refused card | `6` (declined), according to satim-ts; `3` appears in other sources. |
+| Error code `2` of a confirmation | The card was refused, according to three independent sources. |
+The existence of an endpoint on the test gateway does not guarantee that it is enabled for every merchant. Confirm endpoint availability with SATIM before production use.
 
-| Point | Variant A | Variant B |
-|---|---|---|
-| Confirm an order | `/confirmOrder.do` with `orderId` (satim-php, onegate-dz) | `/public/acknowledgeTransaction.do` with `mdOrder` (satim-ts, laravel-satim) |
-| Read a status | `/getOrderStatus.do` (satim-php) | `/getOrderStatusExtended.do` (laravel-satim) |
-| Production host | `cib.satim.dz` (satim-php, laravel-satim, onegate-dz) | `satim.dz` (satim-ts) |
-| Test host | `test2.satim.dz` (satim-ts, laravel-satim, onegate-dz) | `test.satim.dz` (satim-php) |
-| `fundingTypeIndicator` (bill payment) | inside `jsonParams` (laravel-satim) | a field of its own (satim-ts 1.1) |
-| Amount with centimes | accepted: `80650` (satim-ts) | multiple of 100 only (satim-payment-module) |
-| Status of a refused card | `6`, declined (satim-ts) | `3` (satim-php and satim-ts's certification page) |
-| Error code `2` of a confirmation | the card was refused (satim-ts) | the order was already confirmed ([Satim-Payment-Gateway-Integration](https://github.com/zakblacki/Satim-Payment-Gateway-Integration)) |
-
-According to satim-ts, `test2` is for merchants going through certification and `test` is for merchants who are already certified.
-
-By default this package uses variant B for the first two rows, `cib.satim.dz` and `test2.satim.dz`. When error code `2` comes without a refused status, `confirm()` also reads the status of the order to know which one it is.
+The certification checklist describes status `3` as "Rejected", while the status table describes it as "Reversed". The meaning should therefore be treated cautiously.
 
 ## What the fake server assumes
 
@@ -48,7 +45,7 @@ No public source answers these questions, so the fake server makes a choice. Do 
 
 | Question | Choice | Why |
 |---|---|---|
-| How long before SATIM cancels an order | 20 minutes, can be changed | default life of an order on the BPC platform, which SATIM seems to use |
+| How long the customer has to pay | 20 minutes | Reported by GTS-MEGHNI/laravel-satim as the payment-page session timeout. |
 | Status of a payment cancelled because nobody confirmed it | `3`, reversed | BPC calls it "authorization canceled" |
 | Status of an order that expired unpaid | `6`, with action code `-2007` | satim-php reads `-2007` as expired |
 | Status after a partial refund | `4`, and `depositAmount` goes down | BPC: each refund changes the deposited amount |
@@ -74,3 +71,7 @@ Before going live, a merchant has to show, among other things:
 - [tasdid](https://github.com/bakissation/tasdid)
 - [Guiddini: SATIM page requirements](https://guiddini.dz/docs/api/satim-requirements)
 - [CIBWEB portal, GIE Monétique](https://www.cibweb.dz/fr/)
+- [GTS-MEGHNI/laravel-satim](https://github.com/GTS-MEGHNI/laravel-satim)
+- [z3rco/satim-sdk](https://github.com/z3rco/satim-sdk)
+- [satim-laravel](https://github.com/IdeaCraftersHQ/satim-laravel)
+- [satim-ts production host report](https://github.com/bakissation/satim-ts/issues/17)

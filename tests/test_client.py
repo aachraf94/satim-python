@@ -1,5 +1,5 @@
 """What goes on the wire, and how each kind of answer is read. SATIM is a small function here."""
-
+import warnings
 import asyncio
 import json
 import logging
@@ -164,6 +164,40 @@ def test_a_wrong_port_is_found_at_once() -> None:
     with pytest.raises(SatimValidationError, match="base_url"):
         SatimClient(username="u", password="p", terminal_id="t", base_url="http://localhost:abc")
 
+
+def test_http_base_url_warns_about_sending_credentials() -> None:
+    with pytest.warns(UserWarning, match="without HTTPS"):
+        SatimClient(
+            username="u",
+            password="p",
+            terminal_id="t",
+            base_url="http://satim.test",
+        )
+
+
+@pytest.mark.parametrize("host", ["localhost", "127.0.0.1", "[::1]"])
+def test_local_http_base_url_does_not_warn(host: str) -> None:
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        SatimClient(
+            username="u",
+            password="p",
+            terminal_id="t",
+            base_url=f"http://{host}",
+        )
+    assert caught == []
+
+
+def test_https_base_url_does_not_warn() -> None:
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        SatimClient(
+            username="u",
+            password="p",
+            terminal_id="t",
+            base_url="https://satim.test",
+        )
+    assert caught == []
 
 @pytest.mark.parametrize(
     ("path", "id_field"),
