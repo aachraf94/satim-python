@@ -70,10 +70,10 @@ def checkout(request, pk):
 
 ```html
 {% load satim %}
-{% satim_checkout form order.total terms_url="/terms/" %}
+{% satim_checkout form order.total terms_url="/terms/" payment_terms_url="/payment-terms/" %}
 ```
 
-The tag shows what SATIM wants on this page: the total, the terms to accept, the button and the toll-free number. **SATIM also wants a captcha**, which you choose. With [django-simple-captcha](https://github.com/mbi/django-simple-captcha):
+The tag shows what SATIM wants on this page: the total, the terms to accept, the button and the toll-free number. The customer accepts two texts, the general terms of online payment (`payment_terms_url`) and your terms of sale (`terms_url`). Each link appears only if you give its address. **SATIM also wants a captcha**, which you choose. With [django-simple-captcha](https://github.com/mbi/django-simple-captcha):
 
 ```python
 class MyCheckoutForm(CheckoutForm):

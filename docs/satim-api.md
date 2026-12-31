@@ -59,7 +59,7 @@ No public source answers these questions, so the fake server makes a choice. Do 
 
 Before going live, a merchant has to show, among other things:
 
-- **Checkout page:** a clear final amount, accepted terms of sale, a captcha, the CIB logo and the SATIM number 3020.
+- **Checkout page:** a clear final amount, accepted general terms of online payment and terms of sale, a captcha, the CIB logo and the SATIM number 3020.
 - **Return page:** SATIM's message, the order numbers, the authorisation number, the date, the amount and the payment method.
 - **Receipt:** print, PDF download and e-mail.
 

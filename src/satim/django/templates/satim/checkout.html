@@ -7,6 +7,7 @@
     {% elif field.name == "accept_terms" %}
       <div class="satim-field">{{ field.errors }}
         <label>{{ field }} {{ field.label }}</label>
+        {% if payment_terms_url %}<a href="{{ payment_terms_url }}" target="_blank" rel="noopener">{{ texts.payment_terms_link }}</a>{% endif %}
         {% if terms_url %}<a href="{{ terms_url }}" target="_blank" rel="noopener">{{ texts.terms_link }}</a>{% endif %}
       </div>
     {% else %}

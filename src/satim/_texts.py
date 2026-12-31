@@ -39,6 +39,7 @@ class Texts:
     amount_to_pay: str
     terms: str
     terms_link: str
+    payment_terms_link: str
     pay: str
     redirect_notice: str
 
@@ -73,8 +74,9 @@ TEXTS: dict[Language, Texts] = {
         email_body="Hello,\n\nHere is the receipt of your payment.",
         back="Back to the shop",
         amount_to_pay="Amount to pay",
-        terms="I have read and accept the terms of sale",
+        terms="I have read and accept the general terms of online payment and the terms of sale",
         terms_link="Read the terms of sale",
+        payment_terms_link="Read the general terms of online payment",
         pay="Pay by CIB / Edahabia card",
         redirect_notice="You will enter your card on SATIM's secure page.",
     ),
@@ -107,8 +109,10 @@ TEXTS: dict[Language, Texts] = {
         email_body="Bonjour,\n\nVoici le reçu de votre paiement.",
         back="Retour à la boutique",
         amount_to_pay="Montant à payer",
-        terms="J'ai lu et j'accepte les conditions générales de vente",
+        terms="J'ai lu et j'accepte les conditions générales de paiement en ligne "
+        "et les conditions générales de vente",
         terms_link="Lire les conditions générales de vente",
+        payment_terms_link="Lire les conditions générales de paiement en ligne",
         pay="Payer par carte CIB / Edahabia",
         redirect_notice="Vous saisirez votre carte sur la page sécurisée de la SATIM.",
     ),
@@ -140,8 +144,9 @@ TEXTS: dict[Language, Texts] = {
         email_body="مرحبا،\n\nتجدون مرفقا وصل الدفع الخاص بكم.",
         back="العودة إلى المتجر",
         amount_to_pay="المبلغ الواجب دفعه",
-        terms="قرأت الشروط العامة للبيع وأوافق عليها",
+        terms="قرأت الشروط العامة للدفع الإلكتروني والشروط العامة للبيع وأوافق عليها",
         terms_link="قراءة الشروط العامة للبيع",
+        payment_terms_link="قراءة الشروط العامة للدفع الإلكتروني",
         pay="الدفع ببطاقة CIB / الذهبية",
         redirect_notice="ستدخل معلومات بطاقتك في صفحة ساتيم الآمنة.",
     ),

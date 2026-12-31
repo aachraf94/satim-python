@@ -4,6 +4,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Django: on the checkout page, the customer accepts the general terms of online payment and the terms of sale. `{% satim_checkout %}` takes an optional `payment_terms_url` for the new link (#33).
+
 ### Fixed
 
 - Django: a refund that would leave less than 50 DZD behind is refused before it happens, in `Payment.refund()` and in the admin refund form, since SATIM could never refund that remainder (#14).

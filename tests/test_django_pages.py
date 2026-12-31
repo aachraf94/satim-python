@@ -1,6 +1,7 @@
 """What the customer and the shop's staff see."""
 
 import io
+import re
 from decimal import Decimal
 from typing import Any
 
@@ -208,6 +209,37 @@ def test_checkout_tag() -> None:
     for text in ("1\xa0500,00\xa0DZD", "secret-token", 'href="/terms/"', "2 + 2", "3020"):
         assert text in html
     assert "accepte les conditions" in html
+
+
+@pytest.mark.parametrize(
+    ("language", "payment", "sale"),
+    [
+        ("ar", "الشروط العامة للدفع الإلكتروني", "الشروط العامة للبيع"),
+        ("fr", "conditions générales de paiement en ligne", "conditions générales de vente"),
+        ("en", "general terms of online payment", "terms of sale"),
+    ],
+)
+def test_checkout_tag_names_and_links_both_terms(language: str, payment: str, sale: str) -> None:
+    template = Template(
+        "{% load satim %}"
+        '{% satim_checkout form 1500 terms_url="/terms/" payment_terms_url="/payment-terms/" %}'
+    )
+    with translation.override(language):
+        form = CheckoutForm()
+        html = template.render(Context({"form": form}))
+    label = str(form.fields["accept_terms"].label)
+    assert payment in label
+    assert sale in label
+    links = dict(re.findall(r'<a href="([^"]+)"[^>]*>([^<]+)</a>', html))
+    assert payment in links["/payment-terms/"]
+    assert sale in links["/terms/"]
+
+
+def test_checkout_tag_still_works_with_only_the_terms_of_sale() -> None:
+    template = Template('{% load satim %}{% satim_checkout form 1500 "/terms/" %}')
+    html = template.render(Context({"form": CheckoutForm()}))
+    assert html.count("<a ") == 1
+    assert 'href="/terms/"' in html
 
 
 def test_the_terms_must_be_accepted() -> None:
