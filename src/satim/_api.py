@@ -25,6 +25,8 @@ PRODUCTION_URL = "https://cib.satim.dz/payment/rest"
 
 DZD = "012"
 MIN_CENTIMES = 50_00
+ACCESS_DENIED = "5"
+SHORT_STATUS = "/getOrderStatus.do"
 
 Language = Literal["ar", "fr", "en"]
 T = TypeVar("T")
@@ -173,6 +175,15 @@ class Api:
 
     def status(self, order_id: str, *, language: Language | None) -> Call[Payment]:
         return self._payment_call("status", self._endpoints.status, "orderId", order_id, language)
+
+    def other_status(
+        self, error: SatimApiError, order_id: str, *, language: Language | None
+    ) -> Call[Payment] | None:
+        """The short status call, if SATIM refused the extended one to this account: it can have
+        other rights. `None` if there is nothing else to try."""
+        if error.code != ACCESS_DENIED or self._endpoints.status == SHORT_STATUS:
+            return None
+        return self._payment_call("status", SHORT_STATUS, "orderId", order_id, language)
 
     def refund(self, order_id: str, amount: Decimal | int) -> Call[None]:
         data = {"orderId": _checked_order_id(order_id), "amount": checked_centimes(amount)}

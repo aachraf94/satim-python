@@ -8,7 +8,7 @@ from typing import Self, TypeVar
 import httpx
 
 from satim._api import CERTIFICATION_URL, Api, Call, Endpoints, Language, is_ambiguous
-from satim.errors import SatimConnectionError
+from satim.errors import SatimApiError, SatimConnectionError
 from satim.models import Payment, RegisteredOrder
 
 TIMEOUT = 30.0
@@ -83,10 +83,19 @@ class SatimClient:
         a payment that nobody confirms. `payment.message` is in `language`: pass the one the
         order was registered with, or the customer sees two languages.
 
-        If the answer may only mean "already confirmed", it also calls `status()`.
+        If the answer may only mean "already confirmed", it also calls `status()`. An account
+        that cannot read a status gets a `SatimApiError`: the payment may still be accepted.
         """
         payment = self._send(self._api.confirm(order_id, language=language))
-        return self.status(order_id, language=language) if is_ambiguous(payment) else payment
+        if not is_ambiguous(payment):
+            return payment
+        try:
+            return self.status(order_id, language=language)
+        except SatimApiError as error:
+            other_call = self._api.other_status(error, order_id, language=language)
+            if other_call is None:
+                raise
+        return self._send(other_call)
 
     def status(self, order_id: str, *, language: Language | None = None) -> Payment:
         """Read an order without confirming it. It does not stop SATIM from cancelling it."""
@@ -177,9 +186,15 @@ class AsyncSatimClient:
     async def confirm(self, order_id: str, *, language: Language | None = None) -> Payment:
         """See `SatimClient.confirm`."""
         payment = await self._send(self._api.confirm(order_id, language=language))
-        if is_ambiguous(payment):
+        if not is_ambiguous(payment):
+            return payment
+        try:
             return await self.status(order_id, language=language)
-        return payment
+        except SatimApiError as error:
+            other_call = self._api.other_status(error, order_id, language=language)
+            if other_call is None:
+                raise
+        return await self._send(other_call)
 
     async def status(self, order_id: str, *, language: Language | None = None) -> Payment:
         """See `SatimClient.status`."""
