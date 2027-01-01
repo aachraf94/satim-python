@@ -302,3 +302,13 @@ def test_async_payments_at_the_same_time() -> None:
 
     with FakeSatim() as fake:
         assert asyncio.run(scenario(fake)) == [True] * 10
+
+
+def test_calls_that_the_account_may_not_use() -> None:
+    fake = FakeSatim(refused_calls=["/getOrderStatusExtended.do"])
+    order = new_order(connect(fake))
+    fake.pay(order.order_id)
+
+    with pytest.raises(SatimApiError, match="Access denied"):
+        connect(fake).status(order.order_id)
+    assert connect(fake, endpoints=OLD_CALLS).status(order.order_id).is_paid

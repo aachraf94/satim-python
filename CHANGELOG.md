@@ -8,6 +8,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Django: a refund that would leave less than 50 DZD behind is refused before it happens, in `Payment.refund()` and in the admin refund form, since SATIM could never refund that remainder (#14).
 - `register()` now sends `return_url` as `failUrl` when no `fail_url` is given (#34).
+- `confirm()` tries `/getOrderStatus.do` when SATIM does not let the account use `/getOrderStatusExtended.do`. If both are denied, the error says that the account may not read a status (#29).
 
 ## [0.1.2] - 2026-12-27
 

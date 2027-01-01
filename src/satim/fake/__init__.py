@@ -15,7 +15,7 @@ import re
 import sys
 import threading
 import time
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Collection, Iterable
 from dataclasses import dataclass
 from functools import partial
 from http import HTTPStatus
@@ -74,12 +74,18 @@ class FakeSatim:
         timeout: float = 20 * 60,
         host: str = "127.0.0.1",
         port: int = 0,
+        refused_calls: Collection[str] = (),
         clock: Callable[[], float] = time.time,
     ) -> None:
-        """`port=0` takes any free port."""
+        """`port=0` takes any free port. `refused_calls` are calls that this account may not use,
+        such as `/getOrderStatusExtended.do`: they answer "Access denied"."""
         self._book = OrderBook(timeout=timeout, clock=clock)
         self._api = FakeApi(
-            book=self._book, username=username, password=password, terminal_id=terminal_id
+            book=self._book,
+            username=username,
+            password=password,
+            terminal_id=terminal_id,
+            refused_calls=refused_calls,
         )
         self._credentials = (username, password, terminal_id)
         self._address = (host, port)

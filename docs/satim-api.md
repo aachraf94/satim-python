@@ -40,7 +40,7 @@ Public packages do not agree on these points, so they must stay configurable.
 
 According to satim-ts, `test2` is for merchants going through certification and `test` is for merchants who are already certified.
 
-By default this package uses variant B for the first two rows, `cib.satim.dz` and `test2.satim.dz`. When error code `2` comes without a refused status, `confirm()` also reads the status of the order to know which one it is.
+By default this package uses variant B for the first two rows, `cib.satim.dz` and `test2.satim.dz`. When error code `2` comes without a refused status, `confirm()` also reads the status of the order to know which one it is. If SATIM denies `/getOrderStatusExtended.do` to the account, it tries `/getOrderStatus.do`. If that is denied too, it raises a `SatimApiError` and the payment stays unfinished, because it may have been accepted.
 
 ## What the fake server assumes
 

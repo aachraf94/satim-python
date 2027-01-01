@@ -2,7 +2,7 @@
 
 import json
 import re
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from typing import Any
 
 from satim._api import DZD, MIN_CENTIMES, is_web_address
@@ -28,14 +28,25 @@ _REGISTER_FIELDS = (
 
 
 class FakeApi:
-    def __init__(self, *, book: OrderBook, username: str, password: str, terminal_id: str) -> None:
+    def __init__(
+        self,
+        *,
+        book: OrderBook,
+        username: str,
+        password: str,
+        terminal_id: str,
+        refused_calls: Collection[str] = (),
+    ) -> None:
         self._book = book
         self._username = username
         self._password = password
         self._terminal_id = terminal_id
+        self._refused_calls = frozenset(refused_calls)
 
     def answer(self, call: str, fields: Fields, page_url: str) -> Answer | None:
         """Returns `None` if this call does not exist."""
+        if call in self._refused_calls:
+            return _error(5, "Access denied")
         match call:
             case "/register.do":
                 return self._register(fields, page_url)

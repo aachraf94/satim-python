@@ -51,6 +51,7 @@ _HINTS = {
     ("register", "14"): "invalid payment way",
     ("refund", "5"): "wrong login or password, or invalid amount",
     ("refund", "7"): "system error, or the payment cannot be refunded in its current state",
+    ("status", "5"): "this account may not read a status: see `endpoints`. Or wrong password",
     ("*", "5"): "wrong login or password, password to change, or invalid parameter",
     ("*", "6"): "SATIM does not know this order id",
     ("*", "7"): "system error on SATIM's side",

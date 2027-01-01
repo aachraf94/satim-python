@@ -42,6 +42,7 @@ with FakeSatim() as fake, SatimClient(**fake.settings) as satim:
 
 - `fake.pay(order_id)`, `fake.refuse(order_id, reason)` and `fake.expire(order_id)` do what the customer would do. The first two return the address where the customer comes back.
 - `fake.settings` is what `SatimClient` and `AsyncSatimClient` need.
+- `FakeSatim(refused_calls=["/getOrderStatusExtended.do"])` answers "Access denied" to these calls, like an account that may not read a status.
 - Each server has its own free port and its own orders, so tests can run in parallel.
 
 `FakeSatim()` is also a WSGI application. Your tests can use it without any network:

@@ -285,6 +285,93 @@ def test_code_2_may_mean_already_confirmed(
         assert [name for name in states if getattr(payment, name)] == [state]
 
 
+DENIED = {"errorCode": "5", "errorMessage": "Access denied"}
+
+
+def confirm_both_ways(
+    answers: dict[str, dict[str, Any]], **changes: Any
+) -> tuple[list[Payment | SatimApiError], list[str]]:
+    """What the two clients return or raise, and the calls they made."""
+    calls: list[str] = []
+
+    def satim(request: httpx.Request) -> httpx.Response:
+        calls.append(request.url.path.rsplit("/", 1)[-1])
+        return httpx.Response(200, json=answers[calls[-1]])
+
+    settings: dict[str, Any] = {"username": "shop", "password": PASSWORD, "terminal_id": "E1"}
+    settings |= changes
+
+    async def confirm_async() -> Payment:
+        http = httpx.AsyncClient(transport=httpx.MockTransport(satim))
+        async with http, AsyncSatimClient(**settings, http_client=http) as client:
+            return await client.confirm("abc")
+
+    def confirm_sync() -> Payment:
+        http = httpx.Client(transport=httpx.MockTransport(satim))
+        return SatimClient(**settings, http_client=http).confirm("abc")
+
+    def confirm_in_a_loop() -> Payment:
+        return asyncio.run(confirm_async())
+
+    results: list[Payment | SatimApiError] = []
+    for confirm_once in (confirm_sync, confirm_in_a_loop):
+        try:
+            results.append(confirm_once())
+        except SatimApiError as error:
+            results.append(error)
+    return results, calls
+
+
+@pytest.mark.parametrize(("status", "state"), [(2, "is_paid"), (6, "is_refused")])
+def test_a_denied_extended_status_falls_back_to_the_short_one(status: int, state: str) -> None:
+    results, calls = confirm_both_ways(
+        {
+            "acknowledgeTransaction.do": {"ErrorCode": "2"},
+            "getOrderStatusExtended.do": DENIED,
+            "getOrderStatus.do": {"ErrorCode": "0", "OrderStatus": status},
+        }
+    )
+    assert [getattr(payment, state) for payment in results] == [True, True]
+    once = ["acknowledgeTransaction.do", "getOrderStatusExtended.do", "getOrderStatus.do"]
+    assert calls == once * 2
+
+
+def test_an_account_that_cannot_read_a_status_gets_a_clear_error() -> None:
+    results, _ = confirm_both_ways(
+        {
+            "acknowledgeTransaction.do": {"ErrorCode": "2"},
+            "getOrderStatusExtended.do": DENIED,
+            "getOrderStatus.do": DENIED,
+        }
+    )
+    for error in results:
+        assert isinstance(error, SatimApiError)
+        assert (error.operation, error.code) == ("status", "5")
+        assert "may not read a status: see `endpoints`" in str(error)
+
+
+@pytest.mark.parametrize(
+    ("answer", "changes"),
+    [
+        ({"errorCode": "6"}, {}),
+        (DENIED, {"endpoints": Endpoints(status="/getOrderStatus.do")}),
+    ],
+)
+def test_no_second_status_call_when_it_cannot_help(
+    answer: dict[str, Any], changes: dict[str, Any]
+) -> None:
+    results, calls = confirm_both_ways(
+        {
+            "acknowledgeTransaction.do": {"ErrorCode": "2"},
+            "getOrderStatusExtended.do": answer,
+            "getOrderStatus.do": answer,
+        },
+        **changes,
+    )
+    assert all(isinstance(error, SatimApiError) for error in results)
+    assert len(calls) == 4
+
+
 def test_a_refused_card_needs_one_call_only() -> None:
     satim = Satim({"ErrorCode": "2", "OrderStatus": 6})
     assert client(satim).confirm("abc").is_refused
